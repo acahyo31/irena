@@ -68,6 +68,11 @@ export default function BpjsIdSimperClientPage({
       });
   }
 
+  useEffect(() => {
+    // When project filter changes, reset the position filter
+    setPositionFilter('all');
+  }, [projectFilter]);
+
 
   useEffect(() => {
     setEmployees(initialEmployees);
@@ -114,6 +119,13 @@ export default function BpjsIdSimperClientPage({
       return matchesProject && matchesPosition;
     });
   }, [employees, projectFilter, positionFilter]);
+  
+  const filteredPositions = useMemo(() => {
+    if (projectFilter === 'all') {
+        return positions;
+    }
+    return positions.filter(p => !p.projectName || p.projectName === projectFilter);
+  }, [positions, projectFilter]);
 
   const handleFieldChange = (employeeId: string, field: keyof Employee, value: any) => {
     setEmployees(prev => 
@@ -411,7 +423,7 @@ export default function BpjsIdSimperClientPage({
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">Semua Jabatan</SelectItem>
-                                {positions.map(p => <SelectItem key={p.id} value={p.name}>{p.name}</SelectItem>)}
+                                {filteredPositions.map(p => <SelectItem key={p.id} value={p.name}>{p.name}</SelectItem>)}
                             </SelectContent>
                         </Select>
                     </div>
@@ -452,7 +464,7 @@ export default function BpjsIdSimperClientPage({
                                     </div>
                                 </TableCell>
                                 <TableCell>{emp.siteLocation || 'N/A'}</TableCell>
-                                <TableCell>{(emp.positions || []).join(', ') || 'N/A'}</TableCell>
+                                <TableCell>{(emp.positions || []).join(', ')}</TableCell>
                                 <TableCell>{renderCellContent(emp, 'bpjs')}</TableCell>
                                 <TableCell>{renderCellContent(emp, 'idCard')}</TableCell>
                                 <TableCell>{renderCellContent(emp, 'simper')}</TableCell>
@@ -482,7 +494,3 @@ export default function BpjsIdSimperClientPage({
     </div>
   );
 }
-
-    
-
-    
