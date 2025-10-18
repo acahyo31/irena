@@ -1,5 +1,4 @@
 
-
 import { getEmployees } from '@/actions/employees';
 import { getPositions } from '@/actions/positions';
 import AttendanceClientPage from './client-page';
@@ -10,7 +9,7 @@ import { getAdminSession } from '@/actions/auth';
 import { getSites, getSitesByIds } from '@/actions/sites';
 
 type PageProps = {
-  searchParams?: { [key: string]: string | string[] | undefined };
+  searchParams: { [key: string]: string | string[] | undefined };
 };
 
 export default async function AttendancePage({ searchParams }: PageProps) {
