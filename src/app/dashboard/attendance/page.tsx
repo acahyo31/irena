@@ -9,7 +9,11 @@ import type { AttendanceRecord, EmployeeWithPosition, Position, Site } from '@/l
 import { getAdminSession } from '@/actions/auth';
 import { getSites, getSitesByIds } from '@/actions/sites';
 
-export default async function AttendancePage({ searchParams }: { searchParams?: { projectId?: string } }) {
+type PageProps = {
+  searchParams?: { [key: string]: string | string[] | undefined };
+};
+
+export default async function AttendancePage({ searchParams }: PageProps) {
   const [settings, user] = await Promise.all([
     getSettings(),
     getAdminSession()
@@ -30,7 +34,7 @@ export default async function AttendancePage({ searchParams }: { searchParams?: 
     assignedSites = await getSites(); // Admins can filter by any site
   }
   
-  const projectId = searchParams?.projectId;
+  const projectId = searchParams?.projectId as string | undefined;
   // For initial load, filter by projectId if present, otherwise default for Admin Proyek
   const initialSiteFilter = projectId || (user.role === 'Admin Proyek' ? assignedSites[0]?.id : undefined);
 
