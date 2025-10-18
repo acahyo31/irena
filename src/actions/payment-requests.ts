@@ -18,18 +18,6 @@ import type { PaymentRequest } from '@/lib/types';
 import { createPaymentRequest as createPaymentRequestFromFuel } from './fuel'; // Renaming to avoid conflict
 
 
-// Helper to upload base64 file to Firebase Storage and get URL
-async function uploadFileAndGetURL(path: string, base64Data: string): Promise<{ downloadURL: string, fileName: string }> {
-    if (!base64Data || !base64Data.startsWith('data:')) {
-        throw new Error('Invalid file data provided.');
-    }
-    const fileName = `doc-${Date.now()}`;
-    const storageRef = ref(storage, path + '/' + fileName);
-    const uploadResult = await uploadString(storageRef, base64Data, 'data_url');
-    const downloadURL = await getDownloadURL(uploadResult.ref);
-    return { downloadURL, fileName };
-}
-
 export async function createPaymentRequest(
     data: Omit<PaymentRequest, 'id' | 'status' | 'requestDate'> & { documentDataUri?: string }
 ): Promise<{ success: boolean; message: string; newRequest?: PaymentRequest; }> {

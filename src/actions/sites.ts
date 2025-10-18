@@ -55,8 +55,9 @@ export async function getSitesByIds(ids: string[]): Promise<Site[]> {
     });
     return sites;
   } catch (error) {
-    console.error("Error fetching sites by IDs, returning empty array:", error);
-    return [];
+    console.error("Error fetching sites by IDs:", error);
+    // Fallback to static data if there is an error
+    return staticSites.filter(site => ids.includes(site.id));
   }
 }
 

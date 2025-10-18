@@ -23,7 +23,11 @@ export async function middleware(request: NextRequest) {
       if (!employeeSessionCookie) return NextResponse.redirect(new URL('/login/driver', request.url));
       try {
         const sessionData = JSON.parse(employeeSessionCookie.value);
-        if (!sessionData.roles?.includes('Driver LV Office')) {
+        if (!sessionData || !sessionData.id) {
+             return NextResponse.redirect(new URL('/login/driver', request.url));
+        }
+        const employee = await getEmployee(sessionData.id);
+        if (!employee || !employee.positions?.includes('Driver LV Office')) {
              return NextResponse.redirect(new URL('/login/driver', request.url));
         }
       } catch {
@@ -36,7 +40,11 @@ export async function middleware(request: NextRequest) {
     if (!employeeSessionCookie) return NextResponse.redirect(new URL('/login/pj', request.url));
      try {
         const sessionData = JSON.parse(employeeSessionCookie.value);
-        if (!sessionData.roles?.includes('PJ')) {
+        if (!sessionData || !sessionData.id) {
+            return NextResponse.redirect(new URL('/login/pj', request.url));
+        }
+        const employee = await getEmployee(sessionData.id);
+        if (!employee || !employee.positions?.includes('PJ')) {
              return NextResponse.redirect(new URL('/login/pj', request.url));
         }
       } catch {
@@ -53,7 +61,11 @@ export async function middleware(request: NextRequest) {
    if ((pathname === '/' || pathname.startsWith('/login')) && employeeSessionCookie) {
         try {
             const sessionData = JSON.parse(employeeSessionCookie.value);
-            const roles = sessionData.roles || [];
+            if (!sessionData || !sessionData.id) {
+                 return NextResponse.next();
+            }
+            const employee = await getEmployee(sessionData.id);
+            const roles = employee?.positions || [];
             
             if (roles.includes('Driver LV Office')) {
                 return NextResponse.redirect(new URL('/driver-dashboard', request.url));
