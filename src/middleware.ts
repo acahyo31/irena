@@ -18,14 +18,30 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/login/employee', request.url));
   }
 
-  // If trying to access driver-dashboard pages without an employee session, redirect to driver login
-  if (pathname.startsWith('/driver-dashboard') && !employeeSessionCookie) {
-    return NextResponse.redirect(new URL('/login/driver', request.url));
+  // If trying to access driver-dashboard pages without a valid driver session, redirect to driver login
+  if (pathname.startsWith('/driver-dashboard')) {
+      if (!employeeSessionCookie) return NextResponse.redirect(new URL('/login/driver', request.url));
+      try {
+        const sessionData = JSON.parse(employeeSessionCookie.value);
+        if (!sessionData.roles?.includes('Driver LV Office')) {
+             return NextResponse.redirect(new URL('/login/driver', request.url));
+        }
+      } catch {
+        return NextResponse.redirect(new URL('/login/driver', request.url));
+      }
   }
   
-  // If trying to access pj-dashboard pages without an employee session, redirect to pj login
-  if (pathname.startsWith('/pj-dashboard') && !employeeSessionCookie) {
-    return NextResponse.redirect(new URL('/login/pj', request.url));
+  // If trying to access pj-dashboard pages without a valid PJ session, redirect to pj login
+  if (pathname.startsWith('/pj-dashboard')) {
+    if (!employeeSessionCookie) return NextResponse.redirect(new URL('/login/pj', request.url));
+     try {
+        const sessionData = JSON.parse(employeeSessionCookie.value);
+        if (!sessionData.roles?.includes('PJ')) {
+             return NextResponse.redirect(new URL('/login/pj', request.url));
+        }
+      } catch {
+        return NextResponse.redirect(new URL('/login/pj', request.url));
+      }
   }
 
   // If already logged in as admin and trying to access a login page, redirect to dashboard
