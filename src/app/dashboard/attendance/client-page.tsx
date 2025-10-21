@@ -60,11 +60,11 @@ export default function AttendanceClientPage({
   initialAttendance: AttendanceRecord[];
   settings: AppSettings;
   assignedSites?: Site[];
-  initialProjectId?: string;
+  initialProjectId: string;
 }) {
   const router = useRouter();
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7)); // YYYY-MM
-  const [projectFilter, setProjectFilter] = useState(initialProjectId || 'all');
+  const [projectFilter, setProjectFilter] = useState(initialProjectId);
   const [attendanceData, setAttendanceData] = useState<AttendanceData>({});
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -289,7 +289,7 @@ export default function AttendanceClientPage({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {assignedSites && assignedSites.length > 0 && (
-                 <Select value={projectFilter || ''} onValueChange={handleProjectFilterChange}>
+                 <Select value={projectFilter} onValueChange={handleProjectFilterChange}>
                     <SelectTrigger className="w-full md:w-[180px]">
                         <SelectValue placeholder={T.filterByProject} />
                     </SelectTrigger>
