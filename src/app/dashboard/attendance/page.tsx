@@ -1,5 +1,4 @@
 
-
 import { getEmployees } from '@/actions/employees';
 import { getPositions } from '@/actions/positions';
 import AttendanceClientPage from './client-page';
@@ -35,8 +34,7 @@ export default async function AttendancePage({
   }
   
   const projectId = searchParams?.projectId as string | undefined;
-  // Ensure initialSiteFilter is always a string to prevent passing undefined to client
-  const initialSiteFilter = projectId || (user.role === 'Admin Proyek' ? assignedSites[0]?.id : '') || 'all';
+  const initialSiteFilter = projectId || '';
 
   const [employees, positions] = await Promise.all([
     getEmployees({ siteIds: employeeSiteFilter }),
@@ -58,7 +56,7 @@ export default async function AttendancePage({
   // Fetch initial attendance for the current month, filtering by site if applicable
   const currentPeriod = new Date().toISOString().slice(0, 7);
   
-  const initialAttendance = await getAttendanceByPeriod(currentPeriod, { siteId: initialSiteFilter === 'all' ? undefined : initialSiteFilter });
+  const initialAttendance = await getAttendanceByPeriod(currentPeriod, { siteId: initialSiteFilter === '' ? undefined : initialSiteFilter });
 
 
   return (
